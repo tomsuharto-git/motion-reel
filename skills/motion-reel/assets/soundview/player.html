@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>__TITLE__: sound breakdown</title>
+<style>
+:root{--bg:#f4f3ee;--card:#fff;--ink:#141413;--mute:#87867f;--line:#e3e1d9;--music:#3b6ea5;--sfx:#c2410c;--vo:#3a7d44;--mix:#141413;--other:#7c4dab}
+@media (prefers-color-scheme:dark){:root{--bg:#191918;--card:#232321;--ink:#eeece4;--mute:#9a988f;--line:#36352f;--mix:#eeece4}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 -apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif}
+main{max-width:1200px;margin:0 auto;padding:24px}
+h1{font-size:20px;margin:0 0 2px}.sub{color:var(--mute);margin:0 0 16px}
+.stage{display:flex;justify-content:center;background:#000;border-radius:6px;overflow:hidden}
+video{max-height:52vh;max-width:100%;display:block}
+.bar{display:flex;align-items:center;gap:12px;margin:12px 0 8px}
+button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:5px;padding:5px 11px;cursor:pointer}
+button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.time{font-variant-numeric:tabular-nums;min-width:120px}
+.seg{display:inline-flex}.seg button{border-radius:0}.seg button:first-child{border-radius:5px 0 0 5px}.seg button:last-child{border-radius:0 5px 5px 0}
+.hint{color:var(--mute);font-size:12px;margin-left:auto}
+.lanes{position:relative;background:var(--card);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.lane{display:grid;grid-template-columns:190px 1fr;border-top:1px solid var(--line)}.lane:first-child{border-top:0}
+.meta{padding:8px 10px;display:flex;flex-direction:column;gap:5px;border-right:1px solid var(--line)}
+.name{font-weight:600;display:flex;align-items:center;gap:7px}.dot{width:10px;height:10px;border-radius:50%}
+.stats{color:var(--mute);font-size:12px;font-variant-numeric:tabular-nums}
+.ctl{display:flex;gap:4px;align-items:center}.ctl button{padding:1px 8px;font-size:12px}
+.meter{flex:1;height:6px;background:var(--line);border-radius:3px;overflow:hidden}.meter i{display:block;height:100%;width:0}
+canvas{width:100%;height:92px;display:block;cursor:pointer}
+.lane.mixlane canvas{height:70px}
+.ph{position:absolute;top:0;bottom:0;width:2px;background:var(--ink);pointer-events:none;opacity:.8}
+.legend{color:var(--mute);font-size:12px;margin-top:8px}
+.warn{display:none;color:var(--sfx);margin:8px 0}
+</style></head><body><main>
+<h1>__TITLE__</h1><p class="sub" id="sub"></p>
+<div class="stage"><video id="v" src="__VIDEO__" playsinline preload="auto"></video></div>
+<p class="warn" id="warn">This browser can't play the video's codec. Open the page in Chrome, Safari or Dia.</p>
+<div class="bar">
+  <button id="play">Play</button><span class="time" id="time">0.00 / 0.00 s</span>
+  <span class="seg"><button id="m-mix" class="on" title="the mastered mix, as delivered">Mix</button><button id="m-stems" title="play the stems; mute and solo them">Stems</button></span>
+  <span class="hint">Space plays. Click a lane to jump. M / S mute or solo (stems mode).</span>
+</div>
+<div class="lanes" id="lanes"><div class="ph" id="ph"></div></div>
+<p class="legend">Filled shape: loudness (RMS, -60 to 0 dBFS). Thin line: peaks. Shaded band from the top: how far the stem is ducked. Ticks on the SFX lane: the film's hits. Words on the VO lane: when each is said.</p>
+</main>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+const D = JSON.parse(document.getElementById('data').textContent);
+const v = document.getElementById('v'), lanesEl = document.getElementById('lanes'), ph = document.getElementById('ph');
+const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const COL = { music: '--music', sfx: '--sfx', vo: '--vo', mix: '--mix' };
+document.getElementById('sub').textContent = `${D.duration.toFixed(2)} s · mix ${D.mix.lufs} LUFS, true peak ${D.mix.true_peak} dBTP (target ${D.target_lufs}) · ${Object.keys(D.stems).length} stems`;
+const LEFT = 190;
+const lanes = [];
+function lane(key, L, isMix) {
+  const el = document.createElement('div'); el.className = 'lane' + (isMix ? ' mixlane' : '');
+  const col = css(COL[key] || '--other');
+  el.innerHTML = `<div class="meta"><div class="name"><span class="dot" style="background:${col}"></span>${isMix ? 'mix (master)' : key}</div>
+    <div class="stats">${L.lufs} LUFS · peak ${L.true_peak}${L.gain_db != null ? ` · gain ${L.gain_db >= 0 ? '+' : ''}${L.gain_db} dB` : ''}${L.duck ? ` · ducks under ${L.duck.under.join('+')}` : ''}</div>
+    <div class="ctl">${isMix ? '' : '<button class="mute">M</button><button class="solo">S</button>'}<span class="meter"><i style="background:${col}"></i></span></div></div><canvas></canvas>`;
+  lanesEl.appendChild(el);
+  const o = { key, L, el, col, isMix, cv: el.querySelector('canvas'), meter: el.querySelector('.meter i'), mute: false, solo: false };
+  if (!isMix) {
+    o.audio = new Audio(L.src); o.audio.preload = 'auto';
+    el.querySelector('.mute').onclick = (e) => { o.mute = !o.mute; e.target.classList.toggle('on', o.mute); setMode('stems'); applyMutes(); };
+    el.querySelector('.solo').onclick = (e) => { o.solo = !o.solo; e.target.classList.toggle('on', o.solo); setMode('stems'); applyMutes(); };
+  }
+  o.cv.onclick = (e) => { const r = o.cv.getBoundingClientRect(); seek(((e.clientX - r.left) / r.width) * D.duration); };
+  lanes.push(o);
+  return o;
+}
+Object.entries(D.stems).forEach(([k, L]) => lane(k, L));
+lane('mix', D.mix, true);
+
+const y = (dbv, h) => { const p = Math.max(0, Math.min(1, (dbv + 60) / 60)); return p * (h / 2 - 3); };
+function draw(o) {
+  const dpr = devicePixelRatio || 1, w = o.cv.clientWidth, h = o.cv.clientHeight;
+  o.cv.width = w * dpr; o.cv.height = h * dpr;
+  const c = o.cv.getContext('2d'); c.scale(dpr, dpr); c.clearRect(0, 0, w, h);
+  const n = o.L.rms.length, X = (i) => (i / n) * w, mid = h / 2;
+  c.strokeStyle = css('--line'); c.lineWidth = 1;
+  for (let s = 1; s < D.duration; s++) { const x = (s / D.duration) * w; c.beginPath(); c.moveTo(x, 0); c.lineTo(x, h); c.stroke(); }
+  // ducking: shaded band hanging from the top, depth = reduction
+  if (o.L.duck) {
+    c.fillStyle = o.col + '22'; c.beginPath(); c.moveTo(0, 0);
+    o.L.duck.curve.forEach((g, i) => c.lineTo(X(i), Math.min(h, (-g / 12) * h)));
+    c.lineTo(w, 0); c.closePath(); c.fill();
+  }
+  c.fillStyle = o.col + 'cc'; c.beginPath(); c.moveTo(0, mid);
+  o.L.rms.forEach((v, i) => c.lineTo(X(i), mid - y(v, h)));
+  for (let i = n - 1; i >= 0; i--) c.lineTo(X(i), mid + y(o.L.rms[i], h));
+  c.closePath(); c.fill();
+  c.strokeStyle = o.col; c.lineWidth = 0.8; c.beginPath();
+  o.L.peak.forEach((v, i) => (i ? c.lineTo(X(i), mid - y(v, h)) : c.moveTo(X(i), mid - y(v, h)))); c.stroke();
+  c.font = '10px -apple-system,Helvetica,sans-serif'; c.fillStyle = css('--ink');
+  // labels skip when they would overlap the previous one (two hits on one beat, fast words)
+  const labels = (items, yTick, hTick, yText) => { let free = -1; items.forEach(([t, s]) => {
+    const x = (t / D.duration) * w; c.fillRect(x - 0.5, yTick, 1, hTick);
+    if (s && x >= free) { c.fillText(s, x + 3, yText); free = x + c.measureText(s).width + 8; } }); };
+  if (o.key === 'sfx') labels(D.hits.map((hh) => [hh.t, hh.sfx ? hh.label : '']), h - 14, 14, h - 4);
+  if (o.key === 'vo' && D.words) labels(D.words.map((wd) => [wd.start, wd.w]), 0, 10, 10);
+}
+const redraw = () => lanes.forEach(draw); addEventListener('resize', redraw); redraw();
+
+let mode = 'mix';
+function applyMutes() {
+  const anySolo = lanes.some((o) => o.solo);
+  lanes.forEach((o) => { if (o.audio) o.audio.muted = mode !== 'stems' || o.mute || (anySolo && !o.solo); });
+}
+function setMode(m) {
+  if (m === mode) return; mode = m;
+  document.getElementById('m-mix').classList.toggle('on', m === 'mix'); document.getElementById('m-stems').classList.toggle('on', m === 'stems');
+  v.muted = m === 'stems';
+  lanes.forEach((o) => { if (!o.audio) return; if (m === 'stems' && !v.paused) { o.audio.currentTime = v.currentTime; o.audio.play(); } else o.audio.pause(); });
+  applyMutes();
+}
+document.getElementById('m-mix').onclick = () => setMode('mix');
+document.getElementById('m-stems').onclick = () => setMode('stems');
+function seek(t) { v.currentTime = t; lanes.forEach((o) => o.audio && (o.audio.currentTime = t)); tick(); }
+const play = document.getElementById('play');
+play.onclick = () => (v.paused ? v.play() : v.pause());
+v.onplay = () => { play.textContent = 'Pause'; if (mode === 'stems') lanes.forEach((o) => { if (o.audio) { o.audio.currentTime = v.currentTime; o.audio.play(); } }); };
+v.onpause = () => { play.textContent = 'Play'; lanes.forEach((o) => o.audio && o.audio.pause()); };
+v.onended = v.onpause;
+v.onerror = () => (document.getElementById('warn').style.display = 'block');
+addEventListener('keydown', (e) => {
+  if (e.code === 'Space') { e.preventDefault(); play.click(); }
+});
+function tick() {
+  const t = v.currentTime, k = Math.min(D.mix.rms.length - 1, Math.floor(t * D.rate));
+  document.getElementById('time').textContent = `${t.toFixed(2)} / ${D.duration.toFixed(2)} s`;
+  const W = lanesEl.clientWidth - LEFT; ph.style.left = `${LEFT + (t / D.duration) * W}px`;
+  lanes.forEach((o) => {
+    const lv = o.L.rms[k] ?? -120; o.meter.style.width = `${Math.max(0, Math.min(100, ((lv + 60) / 60) * 100))}%`;
+    if (o.audio && mode === 'stems' && !v.paused && Math.abs(o.audio.currentTime - t) > 0.05) o.audio.currentTime = t;
+  });
+  if (!v.paused) requestAnimationFrame(tick);
+}
+v.addEventListener('play', () => requestAnimationFrame(tick)); v.addEventListener('seeked', tick); tick();
+</script></body></html>
