@@ -54,7 +54,10 @@ Each film is a folder in your project (`<film>/index.html`, `film.js`, `assets/`
 and renders to `out/<film>/`: `final.mp4` plus one file per extra format, contact sheets (and half-size
 phone sheets for the readability check), a poster, a sync plot, and a critique log with the scores from
 every review round. Renders stream straight into the encoder, so a long film needs no disk space for
-frames.
+frames. The audio stays as separate stems (`out/<film>/stems/`) with a sound breakdown page
+(`sound.html`) that plays the film with a level lane per stem, and every format gets a reference check
+(`out/<film>/refcheck/sheet.png`): each shot of the render next to the frame that was signed off,
+with its timing, composition and colour drift.
 
 ## What it runs, fetches and sends
 
@@ -73,9 +76,20 @@ Everything runs on your machine unless listed here.
   first run (about 3.5 GB, kept in the Hugging Face cache). The separation, transcription and alignment
   all run locally; your song is never uploaded.
 
-The plugin uses no credentials, has no telemetry, no hooks and no MCP servers, and runs nothing in
-the background. Voice-over through ElevenLabs lives in the separate, optional motion-reel-voice
-plugin, which documents what it sends.
+- **ElevenLabs, only if you run `eleven.mjs`.** It sends your SFX prompts (`audio/clips.json`) or VO
+  script (`audio/script.txt`) to api.elevenlabs.io and saves the audio it gets back. The key comes from
+  `$ELEVENLABS_API_KEY` or the 1Password CLI (`op read`, ref in `$MOTION_REEL_ELEVENLABS_OP`); it is held
+  in memory and never written to disk. Requests are cached, so an unchanged prompt is never re-sent.
+
+Apart from that optional script the plugin uses no credentials, has no telemetry, no hooks and no MCP
+servers, and runs nothing in the background. The separate, optional motion-reel-voice plugin offers
+ElevenLabs as MCP tools and documents what it sends.
+
+## Tests
+
+`npm test` (no dependencies; needs ffmpeg) runs the measuring code's tests: frame metrics and cut
+timing, shot-list parsing, level and ducking curves, launch-template layout, and the ElevenLabs key and
+alignment handling.
 
 ## License
 

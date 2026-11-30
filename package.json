@@ -1,0 +1,6 @@
+{
+ "name": "motion-reel",
+ "private": true,
+ "type": "module",
+ "scripts": { "test": "node --test skills/motion-reel/tests/" }
+}

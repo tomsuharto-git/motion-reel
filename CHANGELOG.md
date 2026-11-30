@@ -1,5 +1,25 @@
 # Changelog
 
+## Unreleased (feat/reference-and-sound)
+
+- **Reference check.** New `scripts/refcheck.mjs`: after render, measures each shot of the encoded
+  video against the signed-off key frames (`docs/keyframes.json`, `--init` from the shot list, `--lock`
+  from the approved build) or a reference film (`--ref`). Per shot: cut timing in frames, composition
+  (edge-structure similarity, shift of visual weight) and colour (dE to the frame or the planned bg).
+  Writes a side-by-side sheet (signed off | render | difference) and exits 2 on drift; SKILL.md loops
+  fixes before handover. Guide: `references/refcheck.md`.
+- **Layered sound.** `mix.mjs` now mixes separate stems with per-stem gain and ducking from film.json
+  `"mix"` (any stem can duck under any others; extra layers allowed), masters to -14 LUFS as before, and
+  writes each stem as heard plus `levels.json` to `out/<film>/stems/`. New `scripts/eleven.mjs`:
+  ElevenLabs SFX clips (`clips.json`, placed with `clip:<slug>` in HITS) and VO takes with word timings,
+  placed on a beat; cached, key from env or 1Password, never written to disk.
+- **Sound breakdown view.** New `scripts/soundview.mjs` -> `out/<film>/sound.html`: the film with a
+  level lane per stem, ducking, hits and VO words in sync, mute and solo.
+- **Launch-beat templates.** `assets/launch/15|30|60.json` and `scripts/launch.mjs`: beat structure,
+  type sizes per format, background roles and the end-card build, laid onto whole bars of the measured
+  grid as a draft shot list (+ keyframes.json). Guide: `references/launch_beats.md`.
+- **Tests.** `npm test` (node --test, no dependencies).
+
 ## 1.3.0 - 2026-10-14
 
 Lessons from a 2.5-minute lyric video with ~20 three.js sets, folded back into the skill.
