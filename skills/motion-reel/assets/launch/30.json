@@ -1,0 +1,166 @@
+{
+ "name": "30 s launch",
+ "seconds": 30,
+ "idea": "Tension, reveal, three proofs, payoff. The reveal sits at about a third: earlier and the proofs drag, later and the hook has to carry too long.",
+ "beats": [
+  {
+   "role": "Hook",
+   "share": 2,
+   "min_s": 2,
+   "type": "display-xl",
+   "words": 4,
+   "colour": "ink",
+   "energy": "high",
+   "cut": "hard",
+   "do": "A question or a sharp claim. Frame 0 is already interesting.",
+   "sfx": "impact on beat 0"
+  },
+  {
+   "role": "Tension",
+   "share": 3,
+   "min_s": 3,
+   "type": "display-l",
+   "words": 6,
+   "colour": "paper",
+   "energy": "medium",
+   "cut": "hard",
+   "do": "The problem the product removes, shown in the viewer's world, not the product's.",
+   "sfx": "low tick, sparse"
+  },
+  {
+   "role": "Reveal",
+   "share": 3,
+   "min_s": 3,
+   "type": "ui",
+   "words": 0,
+   "colour": "accent",
+   "energy": "high",
+   "cut": "hard",
+   "drop": true,
+   "do": "The product arrives on the drop. The biggest move in the film.",
+   "sfx": "riser ending on the cut, impact, sub drop"
+  },
+  {
+   "role": "Proof 1",
+   "share": 3,
+   "min_s": 2.5,
+   "type": "ui+label",
+   "words": 4,
+   "colour": "paper",
+   "energy": "medium",
+   "cut": "soft",
+   "do": "Feature one on the real UI. A label of four words or fewer.",
+   "sfx": "whoosh between proofs"
+  },
+  {
+   "role": "Proof 2",
+   "share": 3,
+   "min_s": 2.5,
+   "type": "ui+label",
+   "words": 4,
+   "colour": "paper",
+   "energy": "medium",
+   "cut": "soft",
+   "do": "Feature two. Change scale or angle from proof 1 so it doesn't repeat the trick.",
+   "sfx": "whoosh, pop on the label"
+  },
+  {
+   "role": "Proof 3",
+   "share": 3,
+   "min_s": 2.5,
+   "type": "display-l",
+   "words": 5,
+   "colour": "ink",
+   "energy": "high",
+   "cut": "hard",
+   "do": "The strongest proof last: a number, a customer, a before/after.",
+   "sfx": "thud on the number"
+  },
+  {
+   "role": "Payoff",
+   "share": 2,
+   "min_s": 2,
+   "type": "display-xl",
+   "words": 5,
+   "colour": "paper",
+   "energy": "medium",
+   "cut": "hard",
+   "do": "The benefit in one line. Answers the hook.",
+   "sfx": "swell ending on the cut"
+  },
+  {
+   "role": "End card",
+   "share": 3,
+   "min_s": 3,
+   "type": "end",
+   "words": 8,
+   "colour": "accent",
+   "energy": "low",
+   "cut": "hard",
+   "end": true,
+   "do": "Logo, URL, line, and a call to action if there is one. Hold still for the last 2 s.",
+   "sfx": "impact on the logo, bell on the URL"
+  }
+ ],
+ "type": {
+  "_note": "Cap height as a share of the frame's short side, per format. One display face, one UI face.",
+  "display-xl": {
+   "16x9": 0.17,
+   "9x16": 0.13,
+   "1x1": 0.15,
+   "weight": "heaviest",
+   "tracking": -0.035,
+   "lines": 2
+  },
+  "display-l": {
+   "16x9": 0.1,
+   "9x16": 0.085,
+   "1x1": 0.095,
+   "weight": "bold",
+   "tracking": -0.025,
+   "lines": 3
+  },
+  "ui+label": {
+   "16x9": 0.045,
+   "9x16": 0.05,
+   "1x1": 0.05,
+   "weight": "medium",
+   "tracking": 0,
+   "lines": 1
+  },
+  "ui": {
+   "16x9": 0,
+   "9x16": 0,
+   "1x1": 0,
+   "weight": "-",
+   "tracking": 0,
+   "lines": 0
+  },
+  "end": {
+   "16x9": 0.09,
+   "9x16": 0.075,
+   "1x1": 0.085,
+   "weight": "bold",
+   "tracking": -0.02,
+   "lines": 3
+  }
+ },
+ "colour": {
+  "_note": "Background roles. paper = the brand's light neutral, ink = its dark, accent = its one accent. Alternate light and dark across hard cuts so every cut reads; use accent backgrounds at most twice (hook/reveal and end card).",
+  "max_accent_backgrounds": 2
+ },
+ "end_card": {
+  "order": [
+   "logo on the end card's first downbeat",
+   "URL one beat later",
+   "line two beats later",
+   "call to action (30/60 s) three beats later"
+  ],
+  "still_last_s": {
+   "15": 1.5,
+   "30": 2.0,
+   "60": 2.5
+  },
+  "rules": "Nothing moves in the last still stretch except a very slow push (under 2%). The logo is the brand's own file, never retyped."
+ }
+}

@@ -1,0 +1,129 @@
+{
+ "name": "15 s launch",
+ "seconds": 15,
+ "idea": "One claim, one proof, one name. No problem/solution arc: there isn't time. The viewer should be able to repeat the claim after one watch.",
+ "beats": [
+  {
+   "role": "Hook",
+   "share": 2,
+   "min_s": 1.5,
+   "type": "display-xl",
+   "words": 3,
+   "colour": "accent",
+   "energy": "high",
+   "cut": "hard",
+   "do": "The claim in three words or fewer, already moving on frame 0. Type is the image.",
+   "sfx": "impact on beat 0, pops per word"
+  },
+  {
+   "role": "Product",
+   "share": 3,
+   "min_s": 2.5,
+   "type": "ui",
+   "words": 0,
+   "colour": "paper",
+   "energy": "medium",
+   "cut": "hard",
+   "do": "The real product, big. One move: push into the thing the claim is about.",
+   "sfx": "whoosh into it, thud on landing"
+  },
+  {
+   "role": "Proof",
+   "share": 3,
+   "min_s": 2.5,
+   "type": "display-l",
+   "words": 5,
+   "colour": "ink",
+   "energy": "high",
+   "cut": "soft",
+   "do": "Two quick features or one number, on the product or over it. A change every 2 beats.",
+   "sfx": "tick or blip per feature"
+  },
+  {
+   "role": "Payoff",
+   "share": 2,
+   "min_s": 1.5,
+   "type": "display-xl",
+   "words": 4,
+   "colour": "paper",
+   "energy": "medium",
+   "cut": "hard",
+   "do": "Restate the claim as the benefit, in the brand's own words.",
+   "sfx": "swell ending on the cut"
+  },
+  {
+   "role": "End card",
+   "share": 2,
+   "min_s": 2.5,
+   "type": "end",
+   "words": 6,
+   "colour": "accent",
+   "energy": "low",
+   "cut": "hard",
+   "end": true,
+   "do": "Logo, then URL, then one line. Hold still for the last 1.5 s.",
+   "sfx": "impact on the logo, bell on the URL"
+  }
+ ],
+ "type": {
+  "_note": "Cap height as a share of the frame's short side, per format. One display face, one UI face.",
+  "display-xl": {
+   "16x9": 0.17,
+   "9x16": 0.13,
+   "1x1": 0.15,
+   "weight": "heaviest",
+   "tracking": -0.035,
+   "lines": 2
+  },
+  "display-l": {
+   "16x9": 0.1,
+   "9x16": 0.085,
+   "1x1": 0.095,
+   "weight": "bold",
+   "tracking": -0.025,
+   "lines": 3
+  },
+  "ui+label": {
+   "16x9": 0.045,
+   "9x16": 0.05,
+   "1x1": 0.05,
+   "weight": "medium",
+   "tracking": 0,
+   "lines": 1
+  },
+  "ui": {
+   "16x9": 0,
+   "9x16": 0,
+   "1x1": 0,
+   "weight": "-",
+   "tracking": 0,
+   "lines": 0
+  },
+  "end": {
+   "16x9": 0.09,
+   "9x16": 0.075,
+   "1x1": 0.085,
+   "weight": "bold",
+   "tracking": -0.02,
+   "lines": 3
+  }
+ },
+ "colour": {
+  "_note": "Background roles. paper = the brand's light neutral, ink = its dark, accent = its one accent. Alternate light and dark across hard cuts so every cut reads; use accent backgrounds at most twice (hook/reveal and end card).",
+  "max_accent_backgrounds": 2
+ },
+ "end_card": {
+  "order": [
+   "logo on the end card's first downbeat",
+   "URL one beat later",
+   "line two beats later",
+   "call to action (30/60 s) three beats later"
+  ],
+  "still_last_s": {
+   "15": 1.5,
+   "30": 2.0,
+   "60": 2.5
+  },
+  "rules": "Nothing moves in the last still stretch except a very slow push (under 2%). The logo is the brand's own file, never retyped."
+ }
+}

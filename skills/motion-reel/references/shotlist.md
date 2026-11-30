@@ -4,6 +4,11 @@ Write `<film>/docs/shotlist.md` against the measured grid in `<film>/beats.json`
 bar_energy). Show it to the user and stop until they approve it: a shot list costs a minute to
 change, a rendered scene costs an hour.
 
+For a 15, 30 or 60 s launch film, `scripts/launch.mjs` drafts this table from a launch-beat template
+(`references/launch_beats.md`), with a `colour` column holding each shot's planned background.
+After sign-off, `refcheck.mjs <film> --init` turns the table into `docs/keyframes.json`; keep the
+`beats` column as `a-b` so it parses, and add a `colour` column with a hex where a background matters.
+
 ## Rules of thumb
 
 - **Units are beats.** Every row starts on a beat (or a half/quarter beat for syncopation). Seconds
