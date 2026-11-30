@@ -8,6 +8,8 @@
 // '+' ("thud+blip"); hits without one stay silent (listed at the end so that's a choice, not a slip).
 // opts: gain, pan (-1..1), pitch (Hz or 'D6'), to (glide target), len (s), anchor (start|peak|end),
 //       verb (reverb send 0..1). Risers and swells end ON the hit; whooshes peak on it.
+// clip:<slug> places a recorded or generated sound, <film>/audio/clips/<slug>.wav|.mp3 (eleven.mjs sfx
+// writes these). anchor 'peak' lands the clip's loudest moment on the hit; gain defaults to 0.5.
 // Seeded throughout: the same hit list always renders the same file.
 
 import fs from 'node:fs';
@@ -233,6 +235,23 @@ const hits = JSON.parse(fs.readFileSync(path.join(ROOT, 'out', film, 'hits.json'
 const cfgPath = path.join(ROOT, film, 'film.json');
 const duration = fs.existsSync(cfgPath) ? Number(JSON.parse(fs.readFileSync(cfgPath, 'utf8')).duration || 15) : 15;
 
+// A clip as a palette entry: decoded once, mono, at SR. Its peak is its loudest sample.
+const clips = new Map();
+function clipDef(slug, h) {
+  if (!clips.has(slug)) {
+    const base = path.join(ROOT, film, 'audio', 'clips', slug);
+    const file = ['.wav', '.mp3', '.m4a', '.flac'].map((e) => base + e).find((f) => fs.existsSync(f));
+    if (!file) { console.error(`clip "${slug}" at beat ${h.beat} (${h.label}): no ${path.relative(ROOT, base)}.wav|.mp3 (eleven.mjs sfx makes them)`); process.exit(1); }
+    const r = spawnSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-i', file, '-ac', '1', '-ar', String(SR), '-f', 'f32le', '-'], { maxBuffer: 2 ** 30 });
+    if (r.status !== 0) { console.error(`could not decode ${file}`); process.exit(1); }
+    const x = new Float32Array(r.stdout.buffer.slice(r.stdout.byteOffset, r.stdout.byteOffset + r.stdout.length));
+    let pk = 0;
+    for (let i = 1; i < x.length; i++) if (Math.abs(x[i]) > Math.abs(x[pk])) pk = i;
+    clips.set(slug, { gain: 0.5, anchor: 'start', fn: () => Float32Array.from(x), peak: () => pk / SR });
+  }
+  return clips.get(slug);
+}
+
 const n = Math.round(duration * SR);
 const L = new Float32Array(n), R = new Float32Array(n), send = new Float32Array(n);
 const silent = [];
@@ -240,7 +259,7 @@ let placed = 0;
 hits.forEach((h, k) => {
   if (!h.sfx) { silent.push(`${h.beat} ${h.label}`); return; }
   for (const [j, name] of h.sfx.split('+').entries()) {
-    const def = P[name.trim()];
+    const def = name.trim().startsWith('clip:') ? clipDef(name.trim().slice(5), h) : P[name.trim()];
     if (!def) { console.error(`unknown sfx "${name}" at beat ${h.beat} (${h.label}); see --list`); process.exit(1); }
     const o = h.opts || {};
     rnd = mulberry32(k * 7919 + j * 104729 + 1);

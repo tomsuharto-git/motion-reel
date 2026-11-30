@@ -1,8 +1,10 @@
 # Voice-over (optional)
 
 Only when the brief has a voice (narrator, talking character); a reel without one is the default and
-needs none of this. There are two sources of a voice:
+needs none of this. A voice comes from one of these:
 - **A recording the user supplies**: no account needed. See "A supplied recording" below.
+- **ElevenLabs through `scripts/eleven.mjs`** (see below), when a key is available from
+  `$ELEVENLABS_API_KEY` or the 1Password CLI.
 - **ElevenLabs**, through the optional `motion-reel-voice` plugin's MCP tools: `quota`, `voices`, `tts`
   (cached takes + forced alignment) and `transcribe` (Scribe). In Claude Code they appear as
   `mcp__plugin_motion-reel-voice_elevenlabs__<tool>`.
@@ -57,11 +59,22 @@ If the user also has the `motion-reel-voice` tools, `transcribe` works on any re
 - TTS `with-timestamps` alignment runs ~90 ms late; `tts` also force-aligns each take
   (`<take>.fa.json`), and that is what the edit and the lip sync use.
 
+## ElevenLabs via eleven.mjs
+- `node <skill>/scripts/eleven.mjs quota` and `voices [--search word]` first.
+- Lock the line in `<film>/audio/script.txt`, then `eleven.mjs vo <film> --voice <id> [--model ...] --at <beat>`.
+  One take per (text, voice, model, settings), cached in `audio/vo/` with word timings from the
+  alignment ElevenLabs returns. `--at` places it whole with its first word on that beat and writes
+  `audio/vo.wav` and `audio/vo_words.json`. For a phrase-by-phrase edit, cut the take as below and
+  write `vo.wav` yourself.
+- The key: `$ELEVENLABS_API_KEY`, else `op read` on `$MOTION_REEL_ELEVENLABS_OP` (default
+  `op://Automation/ElevenLabs API Key/credential`) with a 10 s limit. It is held in memory only. Never
+  write it to a file, a log or a command line.
+
 ## Edit onto the grid
 Cut the take into phrases at silences (or in the closure before a plosive, ~-33 dB is fine), then
 place each phrase so its speech onset lands on a beat. A 3-3-2 syncopation (beats 0, 1.5, 3) suits a
 three-word slogan. Print the gaps between placed phrases and fix any overlap. Write the result to
-`<film>/audio/vo.wav` (mix.mjs ducks the music under it) and the re-timed word list to the film
+`<film>/audio/vo.wav` (mix.mjs ducks the music under it; tune the depth per stem in film.json "mix") and the re-timed word list to the film
 (for kinetic type that appears as each word is said).
 
 ## Lip sync (talking characters)
